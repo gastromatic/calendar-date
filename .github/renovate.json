@@ -26,15 +26,6 @@
       "reviewersSampleSize": 2
     },
     {
-      "groupName": "semantic-release",
-      "addLabels": ["semantic-release"],
-      "matchPackageNames": ["/semantic-release/"],
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["major"],
-      "reviewers": ["team:technical"],
-      "reviewersSampleSize": 2
-    },
-    {
       "groupName": "typescript",
       "addLabels": ["typescript"],
       "matchPackageNames": ["typescript"],

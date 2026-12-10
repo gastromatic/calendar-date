@@ -80,49 +80,39 @@ jobs:
       - name: Run Tests with different timezones
         run: bun --bun run test:with-different-timezones
   release:
-    if: "!contains(github.event.commits[0].message, '[skip ci]')"
     needs: [commit-lint, code-lint, test-with-node, test-with-bun]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write # required for npm trusted publishing
     steps:
+      - name: Release PR / GitHub release
+        id: release
+        uses: googleapis/release-please-action@v5.0.2
+        with:
+          # A PAT, not GITHUB_TOKEN: PRs opened with GITHUB_TOKEN don't trigger the required CI checks
+          token: ${{ secrets.GASTROBOT_TOKEN }}
       - uses: actions/checkout@v7
+        if: ${{ steps.release.outputs.release_created }}
         with:
           persist-credentials: false
       - name: Setup Bun
+        if: ${{ steps.release.outputs.release_created }}
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
       - name: Setup Node.js environment
+        if: ${{ steps.release.outputs.release_created }}
         uses: actions/setup-node@v7.1.0
         with:
           node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
       - name: Install dependencies
+        if: ${{ steps.release.outputs.release_created }}
         run: bun install --frozen-lockfile
       - name: Build
+        if: ${{ steps.release.outputs.release_created }}
         run: bun run build
-      - name: Disable protection temporary
-        uses: actions/github-script@v9.0.0
-        with:
-          github-token: '${{ secrets.GASTROBOT_TOKEN}}'
-          script: |
-            await github.rest.repos.deleteAdminBranchProtection({
-              repo: '${{ github.event.repository.name }}',
-              owner: '${{ github.repository_owner }}',
-              branch: 'main',
-            });
-      - run: npx semantic-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GASTROBOT_TOKEN }}
-      - name: Restore protection
-        uses: actions/github-script@v9.0.0
-        if: always()
-        with:
-          github-token: '${{ secrets.GASTROBOT_TOKEN}}'
-          script: |
-            await github.rest.repos.setAdminBranchProtection({
-              repo: '${{ github.event.repository.name }}',
-              owner: '${{ github.repository_owner }}',
-              branch: 'main',
-            });
+      - name: Publish to npm
+        if: ${{ steps.release.outputs.release_created }}
+        run: npm publish --provenance --access public
