@@ -3,6 +3,7 @@
 A calendar date is a date without time information, e.g. "2020-01-01".
 This library provides an immutable object to represent and work with a calendar date.
 
+![Library](https://github.com/gastromatic/repo-badges/raw/main/svg/repo-kind/library.svg)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm version](https://badge.fury.io/js/calendar-date.svg)](https://badge.fury.io/js/calendar-date)
 [![Coverage Status](https://coveralls.io/repos/github/gastromatic/calendar-date/badge.svg?branch=main)](https://coveralls.io/github/gastromatic/calendar-date?branch=main)
