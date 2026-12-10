@@ -1,3 +1,5 @@
+# Changelog
+
 ## [3.0.1](https://github.com/gastromatic/calendar-date/compare/v3.0.0...v3.0.1) (2026-11-15)
 
 
